@@ -38,6 +38,9 @@ header{background:var(--forest);color:#eaf5ee}
 @keyframes pulse{50%{box-shadow:0 0 0 16px rgba(242,194,48,.25),0 0 0 34px rgba(242,194,48,.08),0 14px 30px rgba(0,0,0,.35)}}
 @media(prefers-reduced-motion:reduce){#catch.rec{animation:none}#catch{transition:none}}
 #status{min-height:3.1em;text-align:center;max-width:34ch;font-weight:600}
+#specBox{margin:0;width:min(100%,420px)}#specBox[hidden]{display:none}
+#spec{display:block;width:100%;height:120px;border-radius:10px;background:#071a15}
+#specBox figcaption{font-size:13px;color:#cfe3d8;margin-top:4px;text-align:center}
 .bar{width:min(100%,320px);height:10px;border-radius:6px;background:rgba(255,255,255,.15);overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--sun);transition:width .2s}
 .bar[hidden]{display:none}
@@ -109,6 +112,7 @@ footer a{color:inherit}
         <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 40c5-14 17-21 31-19l9-7 2 8c4 3 5 8 4 13-2 10-14 16-28 14-7-1-13-4-18-9z" fill="#123c33"/><circle cx="46" cy="28" r="2.6" fill="#f2c230"/><path d="M56 26l8 2-8 4z" fill="#123c33"/><path d="M22 52l-3 8M30 53l-1 8" stroke="#123c33" stroke-width="3" stroke-linecap="round"/></svg>
         <span id="catchLabel">Catch</span>
       </button>
+      <figure id="specBox" hidden><canvas id="spec" aria-label="Live sound graph: time runs left to right, pitch goes up"></canvas><figcaption id="specCap">Sound graph: bird calls show up as bright marks. Higher marks are higher pitch.</figcaption></figure>
       <div class="bar" id="bar" hidden><i id="barFill"></i></div>
       <div id="status">Loading…</div>
       <input type="file" id="file" accept="audio/*" capture>
@@ -213,7 +217,7 @@ let busy = false;
 const embedded = (() => { try { return window.self !== window.top; } catch { return true; } })();
 const fp = document.featurePolicy || document.permissionsPolicy;
 const allowed = f => fp?.allowsFeature ? fp.allowsFeature(f) : !embedded;
-let canMic = !!navigator.mediaDevices?.getUserMedia && allowed('microphone') && store.get('mic', true);
+let canMic = !!navigator.mediaDevices?.getUserMedia && allowed('microphone');
 const canGps = !!navigator.geolocation && allowed('geolocation');
 
 /* ---------- small UI helpers ---------- */
@@ -410,27 +414,61 @@ async function sha256(bytes) {
   try { const d = await crypto.subtle.digest('SHA-256', bytes); return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join(''); }
   catch { return null; }
 }
-async function recordLive() {
+// Draws the live sound graph (a spectrogram, 0 to 12 kHz) from an analyser, scrolling left
+function startSpectrogram(ctx, src) {
+  const an = ctx.createAnalyser(); an.fftSize = 1024; an.smoothingTimeConstant = 0;
+  src.connect(an);
+  const cv = $('spec'), g = cv.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1);
+  $('specBox').hidden = false;
+  cv.width = Math.max(200, cv.clientWidth * dpr); cv.height = 120 * dpr;
+  g.fillStyle = '#071a15'; g.fillRect(0, 0, cv.width, cv.height);
+  const bins = new Uint8Array(an.frequencyBinCount), top = Math.min(bins.length, Math.round(12000 / (ctx.sampleRate / 2) * bins.length));
+  const col = Math.max(2, Math.round(2 * dpr)), rowH = cv.height / top;
+  let raf = 0, peak = 0;
+  const td = new Float32Array(an.fftSize);
+  const draw = () => {
+    an.getByteFrequencyData(bins);
+    an.getFloatTimeDomainData(td);
+    for (const v of td) { const a = Math.abs(v); if (a > peak) peak = a; }
+    g.drawImage(cv, col, 0, cv.width - col, cv.height, 0, 0, cv.width - col, cv.height);
+    for (let k = 0; k < top; k++) {
+      const v = bins[k] / 255, t = Math.max(0, (v - 0.25) / 0.75);
+      g.fillStyle = `rgb(${Math.round(7 + 235 * t)},${Math.round(26 + 168 * t)},${Math.round(21 + 27 * t * t)})`;
+      g.fillRect(cv.width - col, cv.height - (k + 1) * rowH, col, rowH + 1);
+    }
+    raf = requestAnimationFrame(draw);
+  };
+  raf = requestAnimationFrame(draw);
+  return { stop() { cancelAnimationFrame(raf); try { an.disconnect(); } catch {} }, peak: () => peak };
+}
+// ctx is created in the tap itself: iPhones keep a sound context made later paused, and it records nothing
+async function recordLive(ctx) {
   const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
-  const Ctx = window.AudioContext || window.webkitAudioContext;
-  const ctx = new Ctx();
+  if (ctx.state !== 'running') { try { await ctx.resume(); } catch {} }
   const chunks = [];
+  let spec = null;
   try {
     const src = ctx.createMediaStreamSource(stream);
     const proc = ctx.createScriptProcessor(4096, 1, 1);
     proc.onaudioprocess = e => chunks.push(e.inputBuffer.getChannelData(0).slice());
     src.connect(proc); proc.connect(ctx.destination);
+    try { spec = startSpectrogram(ctx, src); } catch (e) { console.warn('No sound graph', e); }
     $('catch').classList.add('rec');
     for (let s = REC_SECONDS; s > 0; s--) { status(`Listening… ${s}`); progress((REC_SECONDS - s) / REC_SECONDS); await new Promise(r => setTimeout(r, 1000)); }
     proc.disconnect(); src.disconnect();
   } finally {
+    spec?.stop();
     $('catch').classList.remove('rec');
     stream.getTracks().forEach(t => t.stop());
   }
-  const n = chunks.reduce((a, c) => a + c.length, 0), all = new Float32Array(n);
-  let o = 0; for (const c of chunks) { all.set(c, o); o += c.length; }
+  const n = chunks.reduce((a, c) => a + c.length, 0);
+  if (n < ctx.sampleRate) throw new Error(`the microphone sent no sound (state: ${ctx.state}). Close other apps that use the microphone and try again`);
+  const all = new Float32Array(n);
+  let o = 0, pk = 0; for (const c of chunks) { all.set(c, o); o += c.length; }
+  for (let i = 0; i < n; i++) { const a = Math.abs(all[i]); if (a > pk) pk = a; }
+  $('specCap').textContent = `Recorded ${(n / ctx.sampleRate).toFixed(1)} s at ${ctx.sampleRate} Hz · loudest point ${Math.round(pk * 100)}%`;
+  if (pk < 0.002) throw new Error('the recording was completely silent. Check that Safari is allowed to use the microphone (Settings, Safari, Microphone)');
   const buf = ctx.createBuffer(1, n, ctx.sampleRate); buf.copyToChannel(all, 0);
-  ctx.close?.();
   return { pcm: await toMono32k(buf), hash: null, live: true };
 }
 
@@ -560,19 +598,21 @@ async function startCatch() {
     return;
   }
   busy = true; $('catch').disabled = true;
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  const ctx = new Ctx();
+  ctx.resume?.().catch(() => {});
   try {
     const modelP = loadModels();
-    const rec = await recordLive();
+    const rec = await recordLive(ctx);
+    if (!v3) status('Recorded. Waiting for the bird brain to finish loading…');
     await modelP;
     await process(rec);
   } catch (err) {
     console.error(err);
-    if (/NotAllowed|NotSupported|Security|NotFound/.test(err.name)) {
-      // This view cannot use the microphone: record with the phone's own recorder instead
-      canMic = false; store.set('mic', false); setModeText();
-      showError('Dorin could not use the microphone here. Tap Catch again: your phone\u2019s recorder opens instead, and you choose the recording when you are done.');
-    } else showError('Something went wrong: ' + err.message);
-  } finally { busy = false; $('catch').disabled = false; progress(null); }
+    if (err.name === 'NotAllowedError') showError('Dorin is not allowed to use the microphone. On iPhone: Settings, Safari, Microphone, choose Allow (or tap "aA" in the address bar, Website Settings, Microphone). Then reload this page.');
+    else if (err.name === 'NotFoundError') showError('No microphone was found on this device.');
+    else showError('Something went wrong: ' + err.message);
+  } finally { ctx.close?.().catch?.(() => {}); busy = false; $('catch').disabled = false; progress(null); }
 }
 async function onFile() {
   const file = $('file').files[0];
@@ -632,23 +672,24 @@ function showCatch(c, why, others) {
     <p style="margin:8px 0 0">${esc(why)}</p>
     ${others.length ? '<ul>' + others.map(o => `<li>Also possibly: ${esc(L.species[o.i][1])} (${Math.round(o.c * 100)}%)</li>`).join('') + '</ul>' : ''}
   </div>`;
-  r.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
+  setTimeout(reveal, 50);
 }
+function reveal() { $('result').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' }); }
 function showMiss(other) {
-  const r = $('result'); r.hidden = false; r.className = '';
+  const r = $('result'); r.hidden = false; r.className = ''; setTimeout(reveal, 50);
   r.innerHTML = `<div class="badge" style="background:var(--line)">?</div><div><h3>No bird this time</h3>
     <p style="margin:6px 0 0">${other.length ? 'Dorin heard ' + esc(other.join(', ')) + ', but no bird it could name. ' : 'Dorin could not pick out a bird it could name. '}Get closer, wait for the bird to sing, and keep the phone still.</p></div>`;
-  status(readyText());
+  status('No bird recognised. Details below. Tap Catch to try again.');
 }
 function showCheat(msg) {
-  const r = $('result'); r.hidden = false; r.className = 'bad';
+  const r = $('result'); r.hidden = false; r.className = 'bad'; setTimeout(reveal, 50);
   r.innerHTML = `<div class="badge" style="background:#f6d4d1">!</div><div><h3>Catch refused</h3><p style="margin:6px 0 0">${esc(msg)}</p></div>`;
-  status(readyText());
+  status('Catch refused. Details below.');
 }
 function showError(msg) {
-  const r = $('result'); r.hidden = false; r.className = 'bad';
+  const r = $('result'); r.hidden = false; r.className = 'bad'; setTimeout(reveal, 50);
   r.innerHTML = `<div class="badge" style="background:#f6d4d1">!</div><div><h3>That did not work</h3><p style="margin:6px 0 0">${esc(msg)}</p></div>`;
-  status(v3 ? readyText() : 'Tap Catch to try again.');
+  status('That did not work. Details below.');
 }
 
 /* ---------- rendering ---------- */
@@ -716,6 +757,8 @@ async function connectDb() {
 
 /* ---------- start ---------- */
 addEventListener('claude:export', e => e.detail.setRows('#recentWrap', catches.filter(c => c.points >= 0).map(c => ({ When: fmtTime(c.t), Bird: c.name, 'Scientific name': c.sci, Where: c.place || '', Sure: Math.round(c.conf * 100) + '%', Points: c.points }))));
+addEventListener('error', e => status('Error: ' + (e.message || 'unknown') + '. Please send a screenshot.'));
+addEventListener('unhandledrejection', e => status('Error: ' + (e.reason?.message || e.reason) + '. Please send a screenshot.'));
 catches = store.get('catches', []);
 function setModeText() { if (!canMic) $('modeText').textContent = 'Tap Catch while a bird is singing. Your phone\u2019s recorder opens: record 5 to 15 seconds, stop, and choose the recording. Dorin works out the species and adds it to your collection. New species are worth the most points, and rare birds for your area earn a bonus.'; }
 setModeText();
