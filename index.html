@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dorin</title>
+<meta name="claude:search" content="A phone game prototype where you catch real birds by recording their song. The page records or takes a short audio clip, identifies the species with an on-device bird sound model, awards points, and keeps a collection of every species you have caught. It looks like a playful field app with a big catch button, a points counter and a grid of collected birds, similar to a bird-watching life list or a creature-collecting game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f6ef,#0e1f1a);--ink:light-dark(#10241d,#e9f2ec);--soft:light-dark(#4a5f56,#a9bdb3);
+--forest:#123c33;--leaf:#2f7d5b;--sun:#f2c230;--card:light-dark(#ffffff,#17302a);--line:light-dark(#dbe5dc,#2a4a40);--bad:#c2413a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;margin:0}
+button,select,input{font:inherit;font-size:16px}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+header{background:var(--forest);color:#eaf5ee}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;max-width:1240px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:10px}
+.brand h1{font-size:32px;color:#fff}
+.stats{display:flex;gap:18px;text-align:right}
+.stats b{display:block;font-family:Fredoka;font-size:26px;line-height:1;color:var(--sun)}
+.stats span{font-size:13px;opacity:.85}
+.hero{background:var(--forest);color:#eaf5ee;padding:8px 0 28px;position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
+@media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+.stage{display:flex;flex-direction:column;align-items:center;gap:14px;padding:10px 0}
+#catch{width:min(62vw,240px);aspect-ratio:1;border-radius:50%;border:0;background:radial-gradient(circle at 35% 30%,#ffe27a,var(--sun) 55%,#d9a514);color:#2a1f00;box-shadow:0 0 0 10px rgba(242,194,48,.18),0 0 0 22px rgba(242,194,48,.08),0 14px 30px rgba(0,0,0,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-family:Fredoka;font-size:28px;font-weight:700;transition:transform .15s}
+#catch:active{transform:scale(.96)}
+#catch svg{width:46%;height:auto}
+#catch[disabled]{filter:saturate(.4) brightness(.85);cursor:wait}
+#catch.rec{animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 16px rgba(242,194,48,.25),0 0 0 34px rgba(242,194,48,.08),0 14px 30px rgba(0,0,0,.35)}}
+@media(prefers-reduced-motion:reduce){#catch.rec{animation:none}#catch{transition:none}}
+#status{min-height:3.1em;text-align:center;max-width:34ch;font-weight:600}
+.bar{width:min(100%,320px);height:10px;border-radius:6px;background:rgba(255,255,255,.15);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--sun);transition:width .2s}
+.bar[hidden]{display:none}
+.side h2{font-size:clamp(32px,6vw,48px);color:#fff;margin-bottom:10px}
+.side p{margin:0 0 12px;color:#cfe3d8;max-width:60ch}
+.loc{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:rgba(255,255,255,.08);padding:10px 12px;border-radius:12px}
+.loc label{font-weight:700;font-size:14px}
+.loc select,.loc input{background:#0c2a23;color:#eaf5ee;border:1px solid #2f5d50;border-radius:8px;padding:8px 10px;min-height:44px}
+.loc input{width:8.5em}
+#locText{font-size:14px;color:#cfe3d8;flex-basis:100%}
+.btn{min-height:44px;border-radius:10px;border:0;padding:8px 16px;font-weight:800;background:var(--leaf);color:#fff}
+.btn.ghost{background:transparent;color:inherit;border:2px solid currentColor}
+#prep{margin-top:4px}
+input[type=file]{display:none}
+main{padding:28px 0 40px}
+section{margin-bottom:34px}
+section>h2{font-size:32px;margin-bottom:6px}
+.sub{color:var(--soft);margin:0 0 14px}
+#result{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+#result[hidden]{display:none}
+#result.bad{border-color:var(--bad)}
+#result h3{font-size:30px}
+#result .sci{font-style:italic;color:var(--soft)}
+#result .pts{font-family:Fredoka;font-size:22px;color:var(--leaf);font-weight:700}
+#result ul{margin:8px 0 0;padding-left:18px;color:var(--soft);font-size:15px}
+.badge{width:84px;height:84px;border-radius:50%;display:grid;place-items:center}
+.badge svg{width:64%}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:4px}
+.card .badge{width:52px;height:52px}
+.card b{font-family:Fredoka;font-size:18px;line-height:1.15}
+.card small{color:var(--soft);font-size:13px}
+.card.want{border-style:dashed;background:transparent}
+.card.want .badge{filter:grayscale(1) opacity(.5)}
+.empty{color:var(--soft);background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:18px}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:13px;color:var(--soft)}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.rules div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.rules h3{font-size:20px;margin-bottom:6px}
+.rules p{margin:0;color:var(--soft);font-size:15px}
+footer{border-top:1px solid var(--line);padding:18px 0 30px;color:var(--soft);font-size:13px}
+footer a{color:inherit}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#f2c230"/><path d="M14 38c4-12 14-18 26-16l8-6 2 7c3 3 4 7 3 11-2 9-12 14-24 12-6-1-11-4-15-8z" fill="#123c33"/><circle cx="44" cy="27" r="2.2" fill="#f2c230"/><path d="M53 25l7 2-7 3z" fill="#123c33"/></svg>
+      <h1>Dorin</h1>
+    </div>
+    <div class="stats">
+      <div><b id="sPts">0</b><span>points</span></div>
+      <div><b id="sSp">0</b><span>species</span></div>
+      <div><b id="sCt">0</b><span>catches</span></div>
+    </div>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <div class="stage">
+      <button id="catch" type="button" aria-describedby="status">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 40c5-14 17-21 31-19l9-7 2 8c4 3 5 8 4 13-2 10-14 16-28 14-7-1-13-4-18-9z" fill="#123c33"/><circle cx="46" cy="28" r="2.6" fill="#f2c230"/><path d="M56 26l8 2-8 4z" fill="#123c33"/><path d="M22 52l-3 8M30 53l-1 8" stroke="#123c33" stroke-width="3" stroke-linecap="round"/></svg>
+        <span id="catchLabel">Catch</span>
+      </button>
+      <div class="bar" id="bar" hidden><i id="barFill"></i></div>
+      <div id="status">Loading…</div>
+      <input type="file" id="file" accept="audio/*" capture>
+    </div>
+    <div class="side">
+      <h2>Hear a bird? Catch it.</h2>
+      <p id="modeText">Tap Catch while a bird is singing. Dorin listens, works out the species and adds it to your collection. New species are worth the most points, and rare birds for your area earn a bonus.</p>
+      <div class="loc">
+        <label for="place">Where are you?</label>
+        <select id="place"></select>
+        <input id="lat" inputmode="decimal" placeholder="Latitude" aria-label="Latitude" hidden>
+        <input id="lon" inputmode="decimal" placeholder="Longitude" aria-label="Longitude" hidden>
+        <button class="btn" id="gps" type="button" hidden>Use my location</button>
+        <div id="locText"></div>
+      </div>
+      <button class="btn ghost" id="prep" type="button" hidden>Download the bird brain now (about 95 MB, best on Wi‑Fi)</button>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+  <section aria-live="polite">
+    <div id="result" hidden></div>
+  </section>
+
+  <section>
+    <h2>Your birddex</h2>
+    <p class="sub">Every species you have caught, with how many times and when you first got it.</p>
+    <div class="grid" id="dex"></div>
+  </section>
+
+  <section>
+    <h2>Wanted around here this week</h2>
+    <p class="sub">Birds the location model expects near you at this time of year that you have not caught yet. The rarer ones are worth more.</p>
+    <div class="grid" id="wanted"></div>
+  </section>
+
+  <section>
+    <h2>Recent catches</h2>
+    <div id="recentWrap"></div>
+  </section>
+
+  <section>
+    <h2>Fair play rules in this prototype</h2>
+    <div class="rules">
+      <div><h3>One species, once a day</h3><p>A species earns points the first time you catch it each day. Catching the same blackbird ten times in a row earns nothing extra.</p></div>
+      <div><h3>No replaying recordings</h3><p>Each clip gets an audio fingerprint. If a new clip matches one you already used, even played back through a speaker, the catch is refused.</p></div>
+      <div><h3>It has to make sense here</h3><p>The location model checks whether the bird lives where you are at this time of year. Out-of-place birds need a much clearer recording to count.</p></div>
+      <div><h3>Two clear calls</h3><p>A bird counts only if it is heard in at least two moments of the clip, or once very clearly, which filters out lucky guesses.</p></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Prototype. Bird identification runs on your phone with the BirdNET+ V3.0 audio model and the BirdNET+ Geomodel V4.0 by the BirdNET team (K. Lisa Yang Center for Conservation Bioacoustics, Cornell Lab of Ornithology, and Chemnitz University of Technology), Apache License 2.0, used under the <a href="https://github.com/birdnet-team/birdnet-live-app/blob/main/ACCEPTABLE_USE.md">BirdNET acceptable use policy</a>. Detection settings follow the MIT-licensed <a href="https://github.com/birdnet-team/real-time-pwa">BirdNET real-time web app</a>. Dorin is not made or endorsed by the BirdNET team. Model results are probabilities and can be wrong.</p>
+  </div>
+</footer>
+
+<script src="ort/ort.wasm.min.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SR = 32000, WIN = 3 * SR, HOP = 1.5 * SR, REC_SECONDS = 9, MAX_SECONDS = 60;
+const REPLAY_HITS = 12;
+const THRESHOLD = 0.3, SUPPORT = 0.2, SURE = 0.8;
+// The models and the runtime are stored in parts of under 10 MB, which GitHub's website accepts
+const MODEL_PARTS = [1, 2, 3, 4, 5, 6, 7, 8].map(n => 'models/v3.part' + n + '.bin');
+const GEO_PARTS = ['models/geo.part1.bin', 'models/geo.part2.bin'];
+const WASM_PARTS = ['ort/ort-wasm.part1.bin', 'ort/ort-wasm.part2.bin'], WASM_SIZE = 14239897;
+const MODEL_SIZE = 68058418, GEO_SIZE = 9891358, DOWNLOAD_SIZE = 92189673;
+
+const PLACES = [
+  ['Warsaw, Poland', 52.23, 21.01], ['Kraków, Poland', 50.06, 19.94], ['Gdańsk, Poland', 54.35, 18.65],
+  ['Wrocław, Poland', 51.11, 17.03], ['Poznań, Poland', 52.41, 16.93], ['Łódź, Poland', 51.76, 19.46],
+  ['Lublin, Poland', 51.25, 22.57], ['Białystok, Poland', 53.13, 23.16], ['Szczecin, Poland', 53.43, 14.55],
+  ['Berlin, Germany', 52.52, 13.40], ['Munich, Germany', 48.14, 11.58], ['Prague, Czechia', 50.08, 14.44],
+  ['Vienna, Austria', 48.21, 16.37], ['Amsterdam, Netherlands', 52.37, 4.90], ['London, UK', 51.51, -0.13],
+  ['Dublin, Ireland', 53.35, -6.26], ['Paris, France', 48.86, 2.35], ['Madrid, Spain', 40.42, -3.70],
+  ['Lisbon, Portugal', 38.72, -9.14], ['Rome, Italy', 41.90, 12.50], ['Copenhagen, Denmark', 55.68, 12.57],
+  ['Stockholm, Sweden', 59.33, 18.07], ['Oslo, Norway', 59.91, 10.75], ['Helsinki, Finland', 60.17, 24.94],
+  ['Vilnius, Lithuania', 54.69, 25.28], ['Kyiv, Ukraine', 50.45, 30.52], ['New York, USA', 40.71, -74.01],
+  ['Chicago, USA', 41.88, -87.63], ['Los Angeles, USA', 34.05, -118.24], ['Toronto, Canada', 43.65, -79.38],
+  ['Sydney, Australia', -33.87, 151.21], ['Tokyo, Japan', 35.68, 139.69]
+];
+
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('dorin.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('dorin.' + k, JSON.stringify(v)); } catch {} }
+};
+
+let catches = [];          // newest first
+let L = null;              // labels
+let v3 = null, geoSession = null, loading = null;
+let geo = null;            // { key, scores: Float32Array by label, neutral }
+let loc = store.get('loc', null);
+let db = null, userId = null, dbReady = false;
+let busy = false;
+
+/* ---------- capability of this view ---------- */
+const embedded = (() => { try { return window.self !== window.top; } catch { return true; } })();
+const fp = document.featurePolicy || document.permissionsPolicy;
+const allowed = f => fp?.allowsFeature ? fp.allowsFeature(f) : !embedded;
+let canMic = !!navigator.mediaDevices?.getUserMedia && allowed('microphone') && store.get('mic', true);
+const canGps = !!navigator.geolocation && allowed('geolocation');
+
+/* ---------- small UI helpers ---------- */
+function status(t) { $('status').textContent = t; }
+function progress(p) {
+  const bar = $('bar');
+  if (p == null) { bar.hidden = true; return; }
+  bar.hidden = false; $('barFill').style.width = Math.round(p * 100) + '%';
+}
+function hue(name) { let h = 0; for (const c of name) h = (h * 31 + c.charCodeAt(0)) % 360; return h; }
+function birdBadge(name) {
+  const h = hue(name);
+  return `<div class="badge" style="background:hsl(${h} 70% 82%)"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 40c5-14 17-21 31-19l9-7 2 8c4 3 5 8 4 13-2 10-14 16-28 14-7-1-13-4-18-9z" fill="hsl(${h} 55% 30%)"/><circle cx="44" cy="28" r="2.6" fill="#fff"/><path d="M54 26l8 2-8 4z" fill="hsl(${(h + 40) % 360} 80% 45%)"/></svg></div>`;
+}
+const day = t => { const d = new Date(t); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+const fmtDate = t => new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+const fmtTime = t => new Date(t).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+/* ---------- location ---------- */
+function initLocation() {
+  const sel = $('place');
+  sel.innerHTML = '<option value="">Choose a place…</option>' +
+    PLACES.map((p, i) => `<option value="${i}">${esc(p[0])}</option>`).join('') +
+    '<option value="custom">Exact coordinates…</option>' + (canGps ? '<option value="gps">My GPS position</option>' : '');
+  $('gps').hidden = !canGps;
+  if (loc) {
+    if (loc.src === 'custom') { sel.value = 'custom'; $('lat').value = loc.lat; $('lon').value = loc.lon; }
+    else if (loc.src === 'gps') sel.value = 'gps';
+    else sel.value = String(PLACES.findIndex(p => p[0] === loc.name));
+  }
+  showLoc();
+  sel.addEventListener('change', () => {
+    const v = sel.value;
+    $('lat').hidden = $('lon').hidden = v !== 'custom';
+    if (v === 'gps') { askGps(); return; }
+    if (v === 'custom') { readCustom(); return; }
+    if (v === '') { setLoc(null); return; }
+    const p = PLACES[+v];
+    setLoc({ name: p[0], lat: p[1], lon: p[2], src: 'list' });
+  });
+  for (const id of ['lat', 'lon']) $(id).addEventListener('change', readCustom);
+  $('gps').addEventListener('click', askGps);
+  if (canGps && (!loc || loc.src === 'gps')) askGps(true);
+}
+function readCustom() {
+  const lat = parseFloat($('lat').value.replace(',', '.')), lon = parseFloat($('lon').value.replace(',', '.'));
+  if (Math.abs(lat) <= 90 && Math.abs(lon) <= 180) setLoc({ name: lat.toFixed(3) + ', ' + lon.toFixed(3), lat, lon, src: 'custom' });
+  else { $('locText').textContent = 'Type a latitude (−90 to 90) and a longitude (−180 to 180), for example 52.23 and 21.01.'; }
+}
+function askGps(quiet) {
+  navigator.geolocation.getCurrentPosition(
+    p => setLoc({ name: 'GPS ' + p.coords.latitude.toFixed(3) + ', ' + p.coords.longitude.toFixed(3), lat: p.coords.latitude, lon: p.coords.longitude, src: 'gps', acc: p.coords.accuracy }),
+    () => { if (!quiet) $('locText').textContent = 'Could not get your GPS position. Choose a place from the list instead.'; },
+    { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+}
+function setLoc(l) {
+  loc = l; store.set('loc', l);
+  if (l) { $('place').value = l.src === 'list' ? String(PLACES.findIndex(p => p[0] === l.name)) : l.src; }
+  $('lat').hidden = $('lon').hidden = !(l && l.src === 'custom');
+  geo = null; showLoc(); updateGeo();
+}
+function showLoc() {
+  $('locText').textContent = loc
+    ? `Using ${loc.name}. The game checks which birds live there this week.`
+    : 'Pick the nearest place so Dorin knows which birds to expect. Without it, any bird in the world counts and there is no rarity bonus.';
+}
+
+/* ---------- models ---------- */
+const B64 = (() => { const t = new Uint8Array(256); 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'.split('').forEach((c, i) => t[c.charCodeAt(0)] = i); return t; })();
+// Decodes base64 bytes into out at off; returns the new offset
+function b64Into(src, out, off) {
+  let n = src.length; while (n && (src[n - 1] === 61 || src[n - 1] < 33)) n--;
+  let i = 0;
+  for (; i + 4 <= n; i += 4) {
+    const v = (B64[src[i]] << 18) | (B64[src[i + 1]] << 12) | (B64[src[i + 2]] << 6) | B64[src[i + 3]];
+    out[off++] = v >> 16; out[off++] = (v >> 8) & 255; out[off++] = v & 255;
+  }
+  const r = n - i;
+  if (r >= 2) { const v = (B64[src[i]] << 18) | (B64[src[i + 1]] << 12) | (r === 3 ? B64[src[i + 2]] << 6 : 0); out[off++] = v >> 16; if (r === 3) out[off++] = (v >> 8) & 255; }
+  return off;
+}
+let received = 0;
+async function fetchModel(urls, size, onp) {
+  const out = new Uint8Array(size); let off = 0;
+  for (const u of urls) {
+    const res = await fetch(u);
+    if (!res.ok) throw new Error('Could not download ' + u + ' (' + res.status + ')');
+    const len = +res.headers.get('content-length') || 0;
+    let buf = new Uint8Array(len || 1 << 20), n = 0;
+    const reader = res.body.getReader();
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (n + value.length > buf.length) { const b = new Uint8Array(Math.max(buf.length * 2, n + value.length)); b.set(buf.subarray(0, n)); buf = b; }
+      buf.set(value, n); n += value.length; received += value.length; onp(received);
+    }
+    if (u.endsWith('.txt')) off = b64Into(buf.subarray(0, n), out, off);
+    else { if (off + n > size) throw new Error('Model file is larger than expected'); out.set(buf.subarray(0, n), off); off += n; }
+  }
+  if (off !== size) throw new Error('Model download was incomplete');
+  return out;
+}
+function loadModels() {
+  if (loading) return loading;
+  loading = (async () => {
+    const base = document.baseURI;
+    ort.env.wasm.numThreads = 1;
+    ort.env.wasm.proxy = false;
+    ort.env.logLevel = 'error';
+    ort.env.wasm.wasmPaths = { mjs: new URL('ort/ort-wasm-simd-threaded.mjs', base).href };
+    const total = DOWNLOAD_SIZE, mb = n => Math.round(n / 1048576);
+    $('prep').hidden = true;
+    status('Downloading the bird brain…');
+    progress(0); received = 0;
+    const labelsP = L ? Promise.resolve(L) : fetch('models/labels.json').then(r => r.json());
+    const onp = n => { progress(n / total); status(`Downloading the bird brain… ${mb(n)} of ${mb(total)} MB`); };
+    ort.env.wasm.wasmBinary = (await fetchModel(WASM_PARTS, WASM_SIZE, onp)).buffer;
+    const v3bytes = await fetchModel(MODEL_PARTS, MODEL_SIZE, onp);
+    const geoBytes = await fetchModel(GEO_PARTS, GEO_SIZE, onp);
+    L = await labelsP; prepLabels();
+    status('Starting the bird brain…');
+    v3 = await ort.InferenceSession.create(v3bytes, { executionProviders: ['wasm'], graphOptimizationLevel: 'all' });
+    geoSession = await ort.InferenceSession.create(geoBytes, { executionProviders: ['wasm'], graphOptimizationLevel: 'all', extra: { session: { disable_quant_qdq: '1' } } });
+    store.set('ready', true);
+    progress(null);
+    await updateGeo();
+    status(readyText());
+  })();
+  loading.catch(err => {
+    console.error(err); loading = null; progress(null);
+    status('The bird brain did not load: ' + err.message + '. Check your connection and tap Catch to try again.');
+  });
+  return loading;
+}
+function readyText() {
+  return canMic ? 'Ready. Tap Catch when you hear a bird; it listens for 9 seconds.'
+    : 'Ready. Tap Catch, record the bird for 5 to 15 seconds with the recorder that opens, then choose the recording.';
+}
+function prepLabels() {
+  if (L.factor) return;
+  L.factor = new Float32Array(L.species.length).fill(1);
+  for (const [i, f] of L.blacklist) L.factor[i] = f;
+  L.isBird = i => L.species[i][2] === 'Aves';
+  L.isSound = i => ['Anthropogenic', 'Geophony', 'Music'].includes(L.species[i][2]);
+}
+const geoWeek = (d = new Date()) => d.getMonth() * 4 + Math.min(3, Math.floor((d.getDate() - 1) / 7)) + 1;
+async function updateGeo() {
+  if (!geoSession || !loc) { renderWanted(); return; }
+  const week = geoWeek(), key = loc.lat + ',' + loc.lon + ',' + week;
+  if (geo && geo.key === key) return;
+  const input = new ort.Tensor('float32', Float32Array.from([loc.lat, loc.lon, week]), [1, 3]);
+  const out = await geoSession.run({ [geoSession.inputNames[0]]: input });
+  const raw = out[geoSession.outputNames[0]].data;
+  const scores = new Float32Array(L.species.length).fill(NaN), own = [];
+  L.geo.forEach((label, k) => { if (label >= 0) { scores[label] = raw[k]; own.push(raw[k]); } });
+  geo = { key, scores, neutral: abundantFrom(own) };
+  renderWanted();
+}
+// From the BirdNET real-time web app (MIT): what an abundant species scores here
+function abundantFrom(list) {
+  const s = list.filter(v => v >= 0.03).sort((a, b) => b - a);
+  if (!s.length) return 0.7;
+  const rank = Math.min(s.length, Math.max(1, Math.ceil(0.08 * s.length))) - 1;
+  return Math.max(0.2, s[rank]);
+}
+const logit = x => { const c = Math.min(1 - 1e-9, Math.max(1e-9, x)); return Math.log(c / (1 - c)); };
+// BirdNET Live's adaptive location filter, as ported in the BirdNET real-time web app (MIT)
+function geoKeeps(conf, g, neutral, threshold) {
+  if (conf >= 0.99) return true;
+  const n = Math.min(neutral, 0.9), lt = logit(threshold), li = logit(0.99), ln = logit(n);
+  const lc = logit(conf), ramp = Math.min(1, Math.max(0, (li - lc) / (li - lt)));
+  return lc + Math.pow(ramp, 1.1) * (logit(Number.isNaN(g) ? n : g) - ln) >= lt;
+}
+
+/* ---------- audio in ---------- */
+async function toMono32k(buffer) {
+  const len = Math.min(buffer.duration, MAX_SECONDS);
+  const off = new OfflineAudioContext(1, Math.max(1, Math.ceil(len * SR)), SR);
+  const src = off.createBufferSource(); src.buffer = buffer; src.connect(off.destination); src.start();
+  const r = await off.startRendering();
+  return r.getChannelData(0).slice();
+}
+async function decodeFile(file) {
+  const bytes = await file.arrayBuffer();
+  const hash = await sha256(bytes);
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  const ctx = new Ctx();
+  try {
+    const buf = await new Promise((res, rej) => { const p = ctx.decodeAudioData(bytes.slice(0), res, rej); if (p?.then) p.then(res, rej); });
+    return { pcm: await toMono32k(buf), hash };
+  } finally { ctx.close?.(); }
+}
+async function sha256(bytes) {
+  try { const d = await crypto.subtle.digest('SHA-256', bytes); return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join(''); }
+  catch { return null; }
+}
+async function recordLive() {
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  const ctx = new Ctx();
+  const chunks = [];
+  try {
+    const src = ctx.createMediaStreamSource(stream);
+    const proc = ctx.createScriptProcessor(4096, 1, 1);
+    proc.onaudioprocess = e => chunks.push(e.inputBuffer.getChannelData(0).slice());
+    src.connect(proc); proc.connect(ctx.destination);
+    $('catch').classList.add('rec');
+    for (let s = REC_SECONDS; s > 0; s--) { status(`Listening… ${s}`); progress((REC_SECONDS - s) / REC_SECONDS); await new Promise(r => setTimeout(r, 1000)); }
+    proc.disconnect(); src.disconnect();
+  } finally {
+    $('catch').classList.remove('rec');
+    stream.getTracks().forEach(t => t.stop());
+  }
+  const n = chunks.reduce((a, c) => a + c.length, 0), all = new Float32Array(n);
+  let o = 0; for (const c of chunks) { all.set(c, o); o += c.length; }
+  const buf = ctx.createBuffer(1, n, ctx.sampleRate); buf.copyToChannel(all, 0);
+  ctx.close?.();
+  return { pcm: await toMono32k(buf), hash: null, live: true };
+}
+
+/* ---------- audio fingerprint: spectral peak pairs, as in song-recognition apps (bird band 1–10 kHz) ---------- */
+const FP_N = 1024, FP_HOP = 256, LO = 32, HI = 320; // bins @31.25Hz: 1000..10000 Hz
+const fpWin = Float32Array.from({ length: FP_N }, (_, i) => 0.5 - 0.5 * Math.cos(2 * Math.PI * i / FP_N));
+function fft(re, im) {
+  const n = re.length;
+  for (let i = 1, j = 0; i < n; i++) { let bit = n >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit; if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]]; } }
+  for (let len = 2; len <= n; len <<= 1) {
+    const a = -2 * Math.PI / len, wr = Math.cos(a), wi = Math.sin(a);
+    for (let i = 0; i < n; i += len) {
+      let cr = 1, ci = 0;
+      for (let k = 0; k < len / 2; k++) {
+        const ur = re[i + k], ui = im[i + k], xr = re[i + k + len / 2], xi = im[i + k + len / 2];
+        const vr = xr * cr - xi * ci, vi = xr * ci + xi * cr;
+        re[i + k] = ur + vr; im[i + k] = ui + vi; re[i + k + len / 2] = ur - vr; im[i + k + len / 2] = ui - vi;
+        const t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t;
+      }
+    }
+  }
+}
+function fingerprint(pcm) {
+  const frames = Math.max(0, Math.floor((pcm.length - FP_N) / FP_HOP) + 1), B = HI - LO;
+  const S = new Float32Array(frames * B);
+  const re = new Float32Array(FP_N), im = new Float32Array(FP_N);
+  for (let f = 0; f < frames; f++) {
+    for (let i = 0; i < FP_N; i++) { re[i] = pcm[f * FP_HOP + i] * fpWin[i]; im[i] = 0; }
+    fft(re, im);
+    for (let k = 0; k < B; k++) { const q = re[k + LO] ** 2 + im[k + LO] ** 2; S[f * B + k] = 10 * Math.log10(q + 1e-12); }
+  }
+  // per-band noise floor (median over time) so constant background hum does not make peaks
+  const floor = new Float32Array(B), col = new Float32Array(frames);
+  for (let k = 0; k < B; k++) { for (let f = 0; f < frames; f++) col[f] = S[f * B + k]; const s = col.slice().sort(); floor[k] = s[frames >> 1]; }
+  const peaks = [];
+  const DT = 3, DF = 6;
+  for (let f = DT; f < frames - DT; f++) {
+    const cand = [];
+    for (let k = DF; k < B - DF; k++) {
+      const v = S[f * B + k];
+      if (v - floor[k] < 12) continue;
+      let isMax = true;
+      for (let df = -DT; df <= DT && isMax; df++) for (let dk = -DF; dk <= DF; dk++) { if ((df || dk) && S[(f + df) * B + k + dk] > v) { isMax = false; break; } }
+      if (isMax) cand.push([v - floor[k], k]);
+    }
+    cand.sort((a, b) => b[0] - a[0]);
+    for (const c of cand.slice(0, 3)) peaks.push([f, c[1]]);
+  }
+  const out = [];
+  for (let i = 0; i < peaks.length; i++) {
+    let n = 0;
+    for (let j = i + 1; j < peaks.length && n < 5; j++) {
+      const dt = peaks[j][0] - peaks[i][0];
+      if (dt < 1) continue; if (dt > 63) break;
+      const f1 = peaks[i][1] >> 1, f2 = peaks[j][1] >> 1;
+      if (Math.abs(f2 - f1) > 63) continue;
+      out.push(((f1 << 14) | (f2 << 6) | dt) >>> 0, peaks[i][0]);
+      n++;
+    }
+  }
+  return Uint32Array.from(out.slice(0, 2 * 1500));
+}
+function fpMatch(a, b) { // returns { count, ratio }
+  const idx = new Map();
+  for (let i = 0; i < b.length; i += 2) { const h = b[i]; (idx.get(h) || idx.set(h, []).get(h)).push(b[i + 1]); }
+  const hist = new Map(); let best = 0;
+  for (let i = 0; i < a.length; i += 2) { const l = idx.get(a[i]); if (!l) continue; for (const t of l) { const d = t - a[i + 1]; const c = (hist.get(d) || 0) + 1; hist.set(d, c); } }
+  for (const c of hist.values()) if (c > best) best = c;
+  return { count: best, ratio: best / Math.max(1, Math.min(a.length, b.length) / 2) };
+}
+const fpToB64 = fp => { const u8 = new Uint8Array(fp.buffer, fp.byteOffset, fp.byteLength); let s = ''; for (let i = 0; i < u8.length; i += 8192) s += String.fromCharCode(...u8.subarray(i, i + 8192)); return btoa(s); };
+const fpFromB64 = b => { const s = atob(b), u8 = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u8[i] = s.charCodeAt(i); return new Uint32Array(u8.buffer, 0, u8.length >> 2); };
+
+/* ---------- identification ---------- */
+async function identify(pcm) {
+  let audio = pcm;
+  if (audio.length < WIN) { const p = new Float32Array(WIN); p.set(audio); audio = p; }
+  const starts = [];
+  for (let s = 0; s + WIN <= audio.length; s += HOP) starts.push(s);
+  if (starts[starts.length - 1] + WIN < audio.length) starts.push(audio.length - WIN);
+  const n = L.species.length, best = new Float32Array(n), support = new Uint8Array(n);
+  for (let w = 0; w < starts.length; w++) {
+    status(`Listening closely… ${w + 1} of ${starts.length}`); progress((w + 1) / starts.length);
+    const input = new ort.Tensor('float32', audio.slice(starts[w], starts[w] + WIN), [1, WIN]);
+    const out = await v3.run({ [v3.inputNames[0]]: input });
+    const sc = out[v3.outputNames[0]].data;
+    for (let i = 0; i < n; i++) { const v = sc[i] * L.factor[i]; if (v > best[i]) best[i] = v; if (v >= SUPPORT) support[i]++; }
+    await new Promise(r => setTimeout(r, 0));
+  }
+  progress(null);
+  const found = [];
+  for (let i = 0; i < n; i++) {
+    const c = best[i];
+    if (c < THRESHOLD) continue;
+    if (!(support[i] >= 2 || c >= SURE)) continue;
+    const g = geo ? geo.scores[i] : NaN;
+    if (geo && !L.isSound(i)) {
+      if (Number.isNaN(g)) continue;
+      if (!geoKeeps(c, g, geo.neutral, THRESHOLD)) continue;
+    }
+    found.push({ i, c, g });
+  }
+  found.sort((a, b) => b.c - a.c);
+  return found.slice(0, 6);
+}
+
+/* ---------- scoring ---------- */
+function pointsFor(i, g, now) {
+  const today = day(now);
+  const sci = L.species[i][0];
+  const prior = catches.filter(c => c.sci === sci && c.points >= 0);
+  if (prior.some(c => day(c.t) === today)) return { points: 0, why: 'You already caught this species today, so it adds to the count but earns no points.' };
+  let points = 10, why = ['10 for the catch'];
+  if (!prior.length) { points += 100; why.push('100 for a new species'); }
+  if (!Number.isNaN(g) && g != null) { const r = Math.round(50 * (1 - Math.min(1, g / Math.max(geo.neutral, 0.01)))); if (r > 0) { points += r; why.push(r + ' rarity bonus'); } }
+  return { points, why: why.join(', ') + '.' };
+}
+
+/* ---------- catching ---------- */
+async function startCatch() {
+  if (busy) return;
+  if (!canMic) {
+    // The file picker has to open in the same tap
+    $('file').value = '';
+    $('file').click();
+    if (!v3) loadModels();
+    return;
+  }
+  busy = true; $('catch').disabled = true;
+  try {
+    const modelP = loadModels();
+    const rec = await recordLive();
+    await modelP;
+    await process(rec);
+  } catch (err) {
+    console.error(err);
+    if (/NotAllowed|NotSupported|Security|NotFound/.test(err.name)) {
+      // This view cannot use the microphone: record with the phone's own recorder instead
+      canMic = false; store.set('mic', false); setModeText();
+      showError('Dorin could not use the microphone here. Tap Catch again: your phone\u2019s recorder opens instead, and you choose the recording when you are done.');
+    } else showError('Something went wrong: ' + err.message);
+  } finally { busy = false; $('catch').disabled = false; progress(null); }
+}
+async function onFile() {
+  const file = $('file').files[0];
+  if (!file || busy) return;
+  busy = true; $('catch').disabled = true;
+  try {
+    status('Reading the recording…');
+    const rec = await decodeFile(file);
+    await loadModels();
+    await process(rec);
+  } catch (err) {
+    console.error(err);
+    showError(/decode|EncodingError/i.test(String(err.name) + err.message) ? 'That file could not be read as audio. Try a recording saved as m4a, mp3 or wav.' : 'Something went wrong: ' + err.message);
+  } finally { busy = false; $('catch').disabled = false; progress(null); }
+}
+async function process(rec) {
+  if (rec.pcm.length < SR * 2) { showError('That clip is shorter than 2 seconds. Record at least 5 seconds of the bird.'); return; }
+  status('Checking the recording is new…');
+  await new Promise(r => setTimeout(r, 0));
+  const fp = fingerprint(rec.pcm);
+  if (rec.hash && catches.some(c => c.hash === rec.hash)) { showCheat('You already used this exact file for a catch.'); return; }
+  for (const c of catches.slice(0, 60)) {
+    if (!c.fp) continue;
+    if (fpMatch(fp, fpFromB64(c.fp)).count >= REPLAY_HITS) { showCheat(`This sounds like the recording behind your ${c.name} catch on ${fmtDate(c.t)}. Replayed recordings do not count.`); return; }
+  }
+  await updateGeo();
+  const found = await identify(rec.pcm);
+  const birds = found.filter(f => L.isBird(f.i));
+  if (!birds.length) {
+    const other = found.filter(f => !L.isBird(f.i)).map(f => L.species[f.i][1]);
+    showMiss(other);
+    return;
+  }
+  const top = birds[0], now = Date.now();
+  const { points, why } = pointsFor(top.i, top.g, now);
+  const sp = L.species[top.i];
+  const c = {
+    id: now.toString(36) + Math.random().toString(36).slice(2, 7), t: now,
+    sci: sp[0], name: sp[1], conf: +top.c.toFixed(3), geo: Number.isNaN(top.g) ? null : +top.g.toFixed(3),
+    points, place: loc ? loc.name : null, lat: loc ? +loc.lat.toFixed(3) : null, lon: loc ? +loc.lon.toFixed(3) : null,
+    live: !!rec.live, hash: rec.hash, fp: fpToB64(fp)
+  };
+  catches.unshift(c);
+  await save(c);
+  render();
+  showCatch(c, why, birds.slice(1));
+  status(readyText());
+}
+
+/* ---------- results ---------- */
+function showCatch(c, why, others) {
+  const r = $('result'); r.hidden = false; r.className = '';
+  r.innerHTML = birdBadge(c.name) + `<div>
+    <p class="pts">${c.points ? '+' + c.points + ' points' : 'No points this time'}</p>
+    <h3>${esc(c.name)}</h3>
+    <div class="sci">${esc(c.sci)} · ${Math.round(c.conf * 100)}% sure</div>
+    <p style="margin:8px 0 0">${esc(why)}</p>
+    ${others.length ? '<ul>' + others.map(o => `<li>Also possibly: ${esc(L.species[o.i][1])} (${Math.round(o.c * 100)}%)</li>`).join('') + '</ul>' : ''}
+  </div>`;
+  r.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
+}
+function showMiss(other) {
+  const r = $('result'); r.hidden = false; r.className = '';
+  r.innerHTML = `<div class="badge" style="background:var(--line)">?</div><div><h3>No bird this time</h3>
+    <p style="margin:6px 0 0">${other.length ? 'Dorin heard ' + esc(other.join(', ')) + ', but no bird it could name. ' : 'Dorin could not pick out a bird it could name. '}Get closer, wait for the bird to sing, and keep the phone still.</p></div>`;
+  status(readyText());
+}
+function showCheat(msg) {
+  const r = $('result'); r.hidden = false; r.className = 'bad';
+  r.innerHTML = `<div class="badge" style="background:#f6d4d1">!</div><div><h3>Catch refused</h3><p style="margin:6px 0 0">${esc(msg)}</p></div>`;
+  status(readyText());
+}
+function showError(msg) {
+  const r = $('result'); r.hidden = false; r.className = 'bad';
+  r.innerHTML = `<div class="badge" style="background:#f6d4d1">!</div><div><h3>That did not work</h3><p style="margin:6px 0 0">${esc(msg)}</p></div>`;
+  status(v3 ? readyText() : 'Tap Catch to try again.');
+}
+
+/* ---------- rendering ---------- */
+function render() {
+  const valid = catches.filter(c => c.points >= 0);
+  const bySp = new Map();
+  for (const c of valid.slice().reverse()) {
+    const s = bySp.get(c.sci) || { name: c.name, sci: c.sci, n: 0, first: c.t, place: c.place };
+    s.n++; bySp.set(c.sci, s);
+  }
+  $('sPts').textContent = valid.reduce((a, c) => a + c.points, 0);
+  $('sSp').textContent = bySp.size;
+  $('sCt').textContent = valid.length;
+  const list = [...bySp.values()].sort((a, b) => b.first - a.first);
+  $('dex').innerHTML = list.length ? list.map(s => `<div class="card">${birdBadge(s.name)}<b>${esc(s.name)}</b><small><i>${esc(s.sci)}</i></small><small>Caught ${s.n}× · first ${esc(fmtDate(s.first))}${s.place ? ' · ' + esc(s.place) : ''}</small></div>`).join('')
+    : '<div class="empty">Nothing yet. Your first bird goes here.</div>';
+  $('recentWrap').innerHTML = valid.length ? `<table class="stack"><thead><tr><th>When</th><th>Bird</th><th>Where</th><th>Sure</th><th>Points</th></tr></thead><tbody>${
+    valid.slice(0, 30).map(c => `<tr><td>${esc(fmtTime(c.t))}</td><td>${esc(c.name)}</td><td>${esc(c.place || '—')}</td><td class="n">${Math.round(c.conf * 100)}%</td><td class="n">${c.points}</td></tr>`).join('')}</tbody></table>`
+    : '<div class="empty">Your catches will be listed here with time, place and points.</div>';
+  renderWanted();
+}
+function renderWanted() {
+  const el = $('wanted');
+  if (!geo || !L) {
+    el.innerHTML = `<div class="empty">${loc ? 'This list appears once the bird brain has loaded.' : 'Choose where you are to see which birds to look for.'}</div>`;
+    return;
+  }
+  const have = new Set(catches.map(c => c.sci));
+  const list = [];
+  for (let i = 0; i < L.species.length; i++) if (L.isBird(i) && geo.scores[i] >= 0.05 && !have.has(L.species[i][0])) list.push(i);
+  list.sort((a, b) => geo.scores[b] - geo.scores[a]);
+  const pick = list.slice(0, 12);
+  el.innerHTML = pick.length ? pick.map(i => {
+    const g = geo.scores[i], tag = g >= geo.neutral ? 'Common here' : g >= geo.neutral / 3 ? 'Around' : 'Rare here';
+    return `<div class="card want">${birdBadge(L.species[i][1])}<b>${esc(L.species[i][1])}</b><small><i>${esc(L.species[i][0])}</i></small><small>${tag}</small></div>`;
+  }).join('') : '<div class="empty">You have caught every bird the model expects here this week.</div>';
+}
+
+/* ---------- saving ---------- */
+async function save(c) {
+  store.set('catches', catches.slice(0, 500));
+  if (!db || !userId) return;
+  try { await db.collection('data/users/' + userId).doc(c.id).set(c); }
+  catch (err) { console.warn('Saving to your account failed; kept on this phone only', err); }
+}
+async function connectDb() {
+  try {
+    const [d, u] = await Promise.all([window.claude?.use?.('db'), window.claude?.use?.('user')]);
+    if (!d || !u) return;
+    const id = await u.id?.();
+    if (!id) return;
+    db = d; userId = id;
+    const snap = await db.collection('data/users/' + userId).get();
+    const remote = snap.docs.map(s => s.data()).filter(x => x && x.id && x.t);
+    const ids = new Set(remote.map(x => x.id));
+    // Catches made on this phone before the account answered get uploaded too
+    const local = catches.filter(c => !ids.has(c.id));
+    for (const c of local) { try { await db.collection('data/users/' + userId).doc(c.id).set(c); } catch {} }
+    catches = [...remote.map(x => ({ ...x })), ...local].sort((a, b) => b.t - a.t);
+    store.set('catches', catches.slice(0, 500));
+    dbReady = true;
+    render();
+  } catch (err) { console.warn('Account storage unavailable', err); }
+}
+
+/* ---------- start ---------- */
+addEventListener('claude:export', e => e.detail.setRows('#recentWrap', catches.filter(c => c.points >= 0).map(c => ({ When: fmtTime(c.t), Bird: c.name, 'Scientific name': c.sci, Where: c.place || '', Sure: Math.round(c.conf * 100) + '%', Points: c.points }))));
+catches = store.get('catches', []);
+function setModeText() { if (!canMic) $('modeText').textContent = 'Tap Catch while a bird is singing. Your phone\u2019s recorder opens: record 5 to 15 seconds, stop, and choose the recording. Dorin works out the species and adds it to your collection. New species are worth the most points, and rare birds for your area earn a bonus.'; }
+setModeText();
+$('catch').addEventListener('click', startCatch);
+$('file').addEventListener('change', onFile);
+$('prep').addEventListener('click', () => loadModels());
+initLocation();
+render();
+if (store.get('ready', false)) loadModels();
+else { $('prep').hidden = false; status('Tap Catch to start. The first time, Dorin downloads its bird brain (about 95 MB, best on Wi‑Fi).'); }
+connectDb();
+}
+</script>
+</body>
+</html>

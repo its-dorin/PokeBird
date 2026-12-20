@@ -1,0 +1,4 @@
+Dorin uses:
+- BirdNET+ V3.0 audio model and BirdNET+ Geomodel V4.0, by the BirdNET team (K. Lisa Yang Center for Conservation Bioacoustics, Cornell Lab of Ornithology, and Chemnitz University of Technology). Apache License 2.0, see MODEL_LICENSE.txt, under the BirdNET acceptable use policy, see BIRDNET_ACCEPTABLE_USE.md. The model files in models/ are the originals, split into parts. Dorin is not made or endorsed by the BirdNET team.
+- ONNX Runtime Web 1.30.0 (ort/), Copyright (c) Microsoft Corporation, MIT License.
+- Detection settings adapted from the BirdNET real-time web app (github.com/birdnet-team/real-time-pwa), Copyright (c) 2025-2026 BirdNET-Team, MIT License.
