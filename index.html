@@ -168,7 +168,7 @@ footer a{color:inherit}
   </div>
 </footer>
 
-<script src="ort/ort.wasm.min.js"></script>
+<script src="ort.wasm.min.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -177,9 +177,9 @@ const SR = 32000, WIN = 3 * SR, HOP = 1.5 * SR, REC_SECONDS = 9, MAX_SECONDS = 6
 const REPLAY_HITS = 12;
 const THRESHOLD = 0.3, SUPPORT = 0.2, SURE = 0.8;
 // The models and the runtime are stored in parts of under 10 MB, which GitHub's website accepts
-const MODEL_PARTS = [1, 2, 3, 4, 5, 6, 7, 8].map(n => 'models/v3.part' + n + '.bin');
-const GEO_PARTS = ['models/geo.part1.bin', 'models/geo.part2.bin'];
-const WASM_PARTS = ['ort/ort-wasm.part1.bin', 'ort/ort-wasm.part2.bin'], WASM_SIZE = 14239897;
+const MODEL_PARTS = [1, 2, 3, 4, 5, 6, 7, 8].map(n => 'v3.part' + n + '.bin');
+const GEO_PARTS = ['geo.part1.bin', 'geo.part2.bin'];
+const WASM_PARTS = ['ort-wasm.part1.bin', 'ort-wasm.part2.bin'], WASM_SIZE = 14239897;
 const MODEL_SIZE = 68058418, GEO_SIZE = 9891358, DOWNLOAD_SIZE = 92189673;
 
 const PLACES = [
@@ -323,12 +323,12 @@ function loadModels() {
     ort.env.wasm.numThreads = 1;
     ort.env.wasm.proxy = false;
     ort.env.logLevel = 'error';
-    ort.env.wasm.wasmPaths = { mjs: new URL('ort/ort-wasm-simd-threaded.mjs', base).href };
+    ort.env.wasm.wasmPaths = { mjs: new URL('ort-wasm-simd-threaded.mjs', base).href };
     const total = DOWNLOAD_SIZE, mb = n => Math.round(n / 1048576);
     $('prep').hidden = true;
     status('Downloading the bird brain…');
     progress(0); received = 0;
-    const labelsP = L ? Promise.resolve(L) : fetch('models/labels.json').then(r => r.json());
+    const labelsP = L ? Promise.resolve(L) : fetch('labels.json').then(r => r.json());
     const onp = n => { progress(n / total); status(`Downloading the bird brain… ${mb(n)} of ${mb(total)} MB`); };
     ort.env.wasm.wasmBinary = (await fetchModel(WASM_PARTS, WASM_SIZE, onp)).buffer;
     const v3bytes = await fetchModel(MODEL_PARTS, MODEL_SIZE, onp);
