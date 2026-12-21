@@ -24,6 +24,8 @@ header{background:var(--forest);color:#eaf5ee}
 .brand{display:flex;align-items:center;gap:10px}
 .brand h1{font-size:32px;color:#fff}
 .stats{display:flex;gap:18px;text-align:right}
+.hmap{display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--sun);text-decoration:none;font-size:12px;font-weight:800;min-width:44px;min-height:44px;justify-content:center;margin-left:auto}
+@media (max-width:380px){.stats{gap:12px}.top{gap:8px}}
 .stats b{display:block;font-family:Fredoka;font-size:26px;line-height:1;color:var(--sun)}
 .stats span{font-size:13px;opacity:.85}
 .hero{background:var(--forest);color:#eaf5ee;padding:8px 0 28px;position:relative;overflow:hidden}
@@ -48,7 +50,7 @@ header{background:var(--forest);color:#eaf5ee}
 @media(prefers-reduced-motion:reduce){#catch.rec{animation:none}#catch{transition:none}}
 #status{min-height:3.1em;text-align:center;max-width:34ch;font-weight:600}
 #specBox{margin:0;width:min(100%,420px)}#specBox[hidden]{display:none}
-#spec{display:block;width:100%;height:120px;border-radius:10px;background:#071a15}
+#spec{display:block;width:100%;height:140px;border-radius:10px;background:#071a15}
 #specBox figcaption{font-size:13px;color:#cfe3d8;margin-top:4px;text-align:center}
 .bar{width:min(100%,320px);height:10px;border-radius:6px;background:rgba(255,255,255,.15);overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--sun);transition:width .2s}
@@ -82,6 +84,33 @@ section>h2{font-size:32px;margin-bottom:6px}
 .card .badge{width:52px;height:52px}
 .card b{font-family:Fredoka;font-size:18px;line-height:1.15}
 .card small{color:var(--soft);font-size:13px}
+.card.big{grid-column:1/-1;flex-direction:row;align-items:flex-start;gap:14px;padding:16px;position:relative;border:2px solid var(--sun)}
+.card.big .badge{width:72px;height:72px;flex:none}.card.big>div{display:flex;flex-direction:column;gap:3px}.card.big b{font-size:24px}
+.card.big .pts{margin:0;font-family:Fredoka;font-weight:700;color:var(--leaf)}
+.new{position:absolute;top:-10px;right:12px;background:var(--bad);color:#fff;font:700 13px/1 Fredoka,sans-serif;padding:5px 9px;border-radius:20px}
+#birdPage{position:fixed;inset:0;overflow:auto;background:var(--bg);z-index:40;padding:16px 0 40px}#birdPage[hidden]{display:none}
+#birdBack{margin:4px 0 18px;color:var(--ink)}
+.bhead{display:flex;gap:16px;align-items:center}.bhead .badge{width:96px;height:96px;flex:none}.bhead h2{font-size:clamp(32px,8vw,46px)}.bhead .sci{margin:4px 0 0;font-style:italic;color:var(--soft)}
+.bstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:20px 0 26px}
+.bstats div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}.bstats b{display:block;font-family:Fredoka;font-size:26px;line-height:1.1;color:var(--leaf)}.bstats span{font-size:13px;color:var(--soft)}
+#birdBody h3{font-size:24px;margin-bottom:8px}
+#mapPage{position:fixed;inset:0;background:var(--bg);z-index:35;display:flex;flex-direction:column}#mapPage[hidden]{display:none}
+.mbar{display:flex;align-items:center;gap:12px;padding:10px 12px;background:var(--forest);color:#eaf5ee}.mbar h2{font-size:22px;margin:0;flex:1;color:#eaf5ee}.mbar small{opacity:.85;font-size:13px}
+#mapBack{color:#eaf5ee}
+#map{flex:1;min-height:0}#mapMsg{padding:24px 16px;text-align:center}
+.pin{width:44px;height:44px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);display:grid;place-items:center;position:relative}
+.pin svg{width:30px;height:30px}.pin i{position:absolute;top:-6px;right:-6px;background:var(--bad);color:#fff;font:700 12px/1 Fredoka,sans-serif;font-style:normal;padding:3px 6px;border-radius:12px}
+.mpop b{font-family:Fredoka;font-size:15px}.mpop ul{list-style:none;margin:6px 0 0;padding:0}.mpop li{margin:4px 0}.mpop a{color:var(--leaf);font-weight:700}
+.dexhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.clist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.clist li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;gap:12px}
+.clist li div{display:flex;flex-direction:column}.clist span{font-size:14px;color:var(--soft)}.clist .cr{text-align:right;flex:none}
+.card[role=button]{cursor:pointer}.card[role=button]:hover{border-color:var(--leaf)}
+#modal{position:fixed;inset:0;background:rgba(4,16,12,.72);display:grid;place-items:center;padding:16px;z-index:50}#modal[hidden]{display:none}
+.mbox{background:var(--card);color:var(--ink);border-radius:20px;padding:24px 20px;max-width:380px;width:100%;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.mbox>div{display:flex;flex-direction:column;align-items:center;gap:6px}
+.mbox .badge{width:110px;height:110px}.mbox h3{font-size:32px}.mbox p{margin:0}.mbox .sci{font-style:italic;color:var(--soft)}
+.mbox .cong{font-family:Fredoka;font-weight:700;font-size:20px;color:var(--leaf)}.mbox .pts{font-family:Fredoka;font-size:26px;font-weight:700;color:#b8860b}
 .card.want{border-style:dashed;background:transparent}
 .card.want .badge{filter:grayscale(1) opacity(.5)}
 .empty{color:var(--soft);background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:18px}
@@ -106,6 +135,7 @@ footer a{color:inherit}
       <svg width="40" height="40" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#f2c230"/><path d="M14 38c4-12 14-18 26-16l8-6 2 7c3 3 4 7 3 11-2 9-12 14-24 12-6-1-11-4-15-8z" fill="#123c33"/><circle cx="44" cy="27" r="2.2" fill="#f2c230"/><path d="M53 25l7 2-7 3z" fill="#123c33"/></svg>
       <h1>Dorin</h1>
     </div>
+    <a class="hmap" href="#map" aria-label="Your map"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3 3 5v16l6-2 6 2 6-2V3l-6 2-6-2zm0 2.2 6 2v11.6l-6-2V5.2z" fill="currentColor"/></svg><span>Map</span></a>
     <div class="stats">
       <div><b id="sPts">0</b><span>points</span></div>
       <div><b id="sSp">0</b><span>species</span></div>
@@ -154,7 +184,7 @@ footer a{color:inherit}
   </section>
 
   <section>
-    <h2>Your birddex</h2>
+    <div class="dexhead"><h2>Your birddex</h2><a class="btn" id="mapBtn" href="#map"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-4px;margin-right:6px"><path d="M9 3 3 5v16l6-2 6 2 6-2V3l-6 2-6-2zm0 2.2 6 2v11.6l-6-2V5.2z" fill="currentColor"/></svg>Your map</a></div>
     <p class="sub">Every species you have caught, with how many times and when you first got it.</p>
     <div class="grid" id="dex"></div>
   </section>
@@ -180,6 +210,11 @@ footer a{color:inherit}
     </div>
   </section>
 </main>
+
+<div id="mapPage" hidden role="dialog" aria-modal="true" aria-label="Your map"><div class="mbar"><button class="btn ghost" id="mapBack" type="button">← Back</button><h2>Your map</h2><small id="mapCount"></small></div><div id="mapMsg" hidden></div><div id="map"></div></div>
+<div id="birdPage" hidden role="dialog" aria-modal="true" aria-label="Bird details"><div class="wrap"><button class="btn ghost" id="birdBack" type="button">← Back to birddex</button><div id="birdBody"></div></div></div>
+
+<div id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modalBody"><div class="mbox"><div id="modalBody"></div><button class="btn" id="modalOk" type="button">Add to my birddex</button></div></div>
 
 <footer>
   <div class="wrap">
@@ -429,71 +464,79 @@ async function sha256(bytes) {
   try { const d = await crypto.subtle.digest('SHA-256', bytes); return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join(''); }
   catch { return null; }
 }
-// Draws the live sound graph (a spectrogram, 0 to 12 kHz) from an analyser, scrolling left
-function startSpectrogram(ctx, src) {
-  const an = ctx.createAnalyser(); an.fftSize = 1024; an.smoothingTimeConstant = 0;
-  src.connect(an);
-  const cv = $('spec'), g = cv.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1);
+// Draws the live sound graph from the sound recorded so far, the same way as the graph after release
+function liveGraph() {
+  const chunks = Mic.cap; if (!chunks || !chunks.length) return;
+  const n = chunks.reduce((a, c) => a + c.length, 0), all = new Float32Array(n);
+  let o = 0; for (const c of chunks) { all.set(c, o); o += c.length; }
   $('specBox').hidden = false;
-  cv.width = Math.max(200, cv.clientWidth * dpr); cv.height = 120 * dpr;
-  g.fillStyle = '#071a15'; g.fillRect(0, 0, cv.width, cv.height);
-  const bins = new Uint8Array(an.frequencyBinCount), top = Math.min(bins.length, Math.round(12000 / (ctx.sampleRate / 2) * bins.length));
-  const col = Math.max(2, Math.round(2 * dpr)), rowH = cv.height / top;
-  let raf = 0, peak = 0;
-  const td = new Float32Array(an.fftSize);
-  const draw = () => {
-    an.getByteFrequencyData(bins);
-    an.getFloatTimeDomainData(td);
-    for (const v of td) { const a = Math.abs(v); if (a > peak) peak = a; }
-    g.drawImage(cv, col, 0, cv.width - col, cv.height, 0, 0, cv.width - col, cv.height);
-    for (let k = 0; k < top; k++) {
-      const v = bins[k] / 255, t = Math.max(0, (v - 0.25) / 0.75);
-      g.fillStyle = `rgb(${Math.round(7 + 235 * t)},${Math.round(26 + 168 * t)},${Math.round(21 + 27 * t * t)})`;
-      g.fillRect(cv.width - col, cv.height - (k + 1) * rowH, col, rowH + 1);
-    }
-    raf = requestAnimationFrame(draw);
-  };
-  raf = requestAnimationFrame(draw);
-  return { stop() { cancelAnimationFrame(raf); try { an.disconnect(); } catch {} }, peak: () => peak };
+  drawClip(all, Mic.ctx.sampleRate, $('spec'), 6);
 }
-// ctx is created in the press itself: iPhones keep a sound context made later paused, and it records nothing
-const MIN_HOLD = 3, MAX_HOLD = 30;
-async function openMic(ctx) {
-  const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
-  if (ctx.state !== 'running') { try { await ctx.resume(); } catch {} }
-  const chunks = [];
-  const src = ctx.createMediaStreamSource(stream);
-  const proc = ctx.createScriptProcessor(4096, 1, 1);
-  proc.onaudioprocess = e => chunks.push(e.inputBuffer.getChannelData(0).slice());
-  src.connect(proc); proc.connect(ctx.destination);
-  let spec = null;
-  try { spec = startSpectrogram(ctx, src); } catch (e) { console.warn('No sound graph', e); }
-  const t0 = performance.now();
-  return {
-    seconds: () => (performance.now() - t0) / 1000,
-    async stop() {
-      spec?.stop();
-      try { proc.disconnect(); src.disconnect(); } catch {}
-      stream.getTracks().forEach(t => t.stop());
-      const n = chunks.reduce((a, c) => a + c.length, 0);
-      if (n < ctx.sampleRate) throw new Error(`the microphone sent no sound (state: ${ctx.state}). Close other apps that use the microphone and try again`);
-      const all = new Float32Array(n);
-      let o = 0, pk = 0; for (const c of chunks) { all.set(c, o); o += c.length; }
-      for (let i = 0; i < n; i++) { const a = Math.abs(all[i]); if (a > pk) pk = a; }
-      $('specCap').textContent = `Recorded ${(n / ctx.sampleRate).toFixed(1)} s at ${ctx.sampleRate} Hz · loudest point ${Math.round(pk * 100)}%`;
-      if (pk < 0.002) throw new Error('the recording was completely silent. Check that Safari is allowed to use the microphone (Settings, Safari, Microphone)');
-      const buf = ctx.createBuffer(1, n, ctx.sampleRate); buf.copyToChannel(all, 0);
-      return { pcm: await toMono32k(buf), hash: null, live: true };
-    }
-  };
+
+// The microphone stays open between catches: iPhones often deliver no sound after a page turns it off and on again.
+// It keeps the last second of sound (about 180 KB), so a call just before the press is caught, and records TAIL seconds after release.
+const MIN_HOLD = 2, MAX_HOLD = 30, PRE = 1, TAIL = 1, IDLE_CLOSE = 120;
+const Mic = {
+  ctx: null, stream: null, src: null, proc: null, ring: [], ringLen: 0, cap: null, last: 0, heard: 0, idle: 0,
+  live() { return this.stream && this.stream.getAudioTracks().some(t => t.readyState === 'live' && !t.muted) && this.ctx && this.ctx.state !== 'closed' && performance.now() - this.heard < 3000; },
+  async open(fresh) {
+    clearTimeout(this.idle);
+    if (!fresh && this.live()) { if (this.ctx.state !== 'running') { try { await this.ctx.resume(); } catch {} } return; }
+    this.close();
+    if (fresh || !audioCtx || audioCtx.state === 'closed') { try { audioCtx?.close(); } catch {} audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+    const ctx = this.ctx = audioCtx;
+    this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    if (ctx.state !== 'running') { try { await ctx.resume(); } catch {} }
+    this.src = ctx.createMediaStreamSource(this.stream);
+    this.proc = ctx.createScriptProcessor(4096, 1, 1);
+    this.ring = []; this.ringLen = 0; this.last = this.heard = performance.now();
+    this.proc.onaudioprocess = e => {
+      const d = e.inputBuffer.getChannelData(0).slice();
+      this.last = performance.now();
+      for (let i = 0; i < d.length; i += 64) if (d[i] > 1e-5 || d[i] < -1e-5) { this.heard = this.last; break; }
+      if (this.cap) this.cap.push(d);
+      this.ring.push(d); this.ringLen += d.length;
+      while (this.ringLen - this.ring[0].length > PRE * ctx.sampleRate) this.ringLen -= this.ring.shift().length;
+    };
+    this.src.connect(this.proc); this.proc.connect(ctx.destination);
+  },
+  close() {
+    clearTimeout(this.idle);
+    try { this.proc?.disconnect(); this.src?.disconnect(); } catch {}
+    this.stream?.getTracks().forEach(t => t.stop());
+    this.stream = this.src = this.proc = null; this.cap = null;
+  },
+  start() { this.cap = this.ring.slice(); },
+  stalled() { const t = performance.now(); return t - this.last > 1000 || t - this.heard > 1000; },
+  async finish(tail) {
+    if (tail) await new Promise(r => setTimeout(r, tail * 1000));
+    const chunks = this.cap || []; this.cap = null;
+    clearTimeout(this.idle); this.idle = setTimeout(() => this.close(), IDLE_CLOSE * 1000);
+    return chunks;
+  }
+};
+async function chunksToRec(chunks, rate) {
+  const n = chunks.reduce((a, c) => a + c.length, 0);
+  if (n < rate) throw new Error('the microphone sent no sound. Reload the page and try again');
+  const all = new Float32Array(n);
+  let o = 0, pk = 0; for (const c of chunks) { all.set(c, o); o += c.length; }
+  for (let i = 0; i < n; i++) { const a = Math.abs(all[i]); if (a > pk) pk = a; }
+  $('specCap').textContent = `Recorded ${(n / rate).toFixed(1)} s at ${rate} Hz · loudest point ${Math.round(pk * 100)}%`;
+  if (pk < 0.002) throw new Error('the recording was completely silent. Check that Safari is allowed to use the microphone (Settings, Safari, Microphone)');
+  const buf = Mic.ctx.createBuffer(1, n, rate); buf.copyToChannel(all, 0);
+  return { pcm: await toMono32k(buf), hash: null, live: true };
 }
 
 /* ---------- marking the bird's part of the recording ---------- */
 let pending = null, sel = [0, 1];
-function drawClip(pcm) {
-  const cv = $('clip'), dpr = Math.min(2, window.devicePixelRatio || 1);
-  cv.width = Math.max(200, Math.round(cv.clientWidth * dpr)); cv.height = Math.round(140 * dpr);
-  const N = 512, K = 192, cols = Math.min(cv.width, 1200), mags = new Float32Array(cols * K);
+// The sound graph (0 to 12 kHz), drawn the same way while recording and after: minSec leaves room on the right for a recording still growing
+function drawClip(pcm, rate = SR, cv = $('clip'), minSec = 0) {
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const w = Math.max(200, Math.round(cv.clientWidth * dpr)), h = Math.round(cv.clientHeight * dpr) || Math.round(140 * dpr);
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  const N = rate > 40000 ? 1024 : 512, K = Math.round(12000 / (rate / N));
+  const dur = pcm.length / rate, span = Math.max(dur, minSec), full = Math.min(cv.width, 1200);
+  const cols = Math.max(2, Math.round(full * dur / span)), mags = new Float32Array(cols * K);
   const win = Float32Array.from({ length: N }, (_, i) => 0.5 - 0.5 * Math.cos(2 * Math.PI * i / N));
   const re = new Float32Array(N), im = new Float32Array(N);
   for (let x = 0; x < cols; x++) {
@@ -511,7 +554,8 @@ function drawClip(pcm) {
     img.data[q] = 7 + 235 * t; img.data[q + 1] = 26 + 168 * t; img.data[q + 2] = 21 + 27 * t * t; img.data[q + 3] = 255;
   }
   g.putImageData(img, 0, 0);
-  const c2 = cv.getContext('2d'); c2.imageSmoothingEnabled = true; c2.drawImage(off, 0, 0, cv.width, cv.height);
+  const c2 = cv.getContext('2d'); c2.fillStyle = '#071a15'; c2.fillRect(0, 0, cv.width, cv.height); c2.imageSmoothingEnabled = true;
+  c2.drawImage(off, 0, 0, Math.round(cv.width * dur / span), cv.height);
 }
 function showSel() {
   const el = $('sel'), dur = pending.pcm.length / SR;
@@ -668,48 +712,54 @@ function pointsFor(i, g, now) {
 }
 
 /* ---------- catching ---------- */
-let holding = false, mic = null, holdCtx = null, holdTimer = 0, audioCtx = null;
+let holding = false, recording = false, holdT0 = 0, holdTimer = 0, audioCtx = null, spec = null, restarts = 0;
 // One sound context for the whole visit, woken by every tap: iPhones only let it run after a tap
-for (const ev of ['pointerup', 'touchend', 'click']) addEventListener(ev, () => { if (audioCtx && audioCtx.state !== 'running') audioCtx.resume?.().catch(() => {}); }, true);
+for (const ev of ['pointerup', 'touchend', 'click']) addEventListener(ev, () => { if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume?.().catch(() => {}); }, true);
 function pressStart(e) {
   if (busy || holding) return;
   if (!canMic) return;            // file mode opens the picker on click
   e?.preventDefault?.();
-  holding = true; hideMark(); $('result').hidden = true;
+  holding = true; restarts = 0; hideMark(); $('result').hidden = true;
   if (loc?.src === 'gps') askGps(true);
-  const Ctx = window.AudioContext || window.webkitAudioContext;
-  holdCtx = audioCtx || (audioCtx = new Ctx());
-  holdCtx.resume?.().catch(() => {});
+  if (!audioCtx || audioCtx.state === 'closed') audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  audioCtx.resume?.().catch(() => {});
   if (!v3) loadModels();
   $('catch').classList.add('rec');
   status('Starting the microphone… keep holding');
-  const ctx = holdCtx;
-  openMic(ctx).then(m => {
-    if (!holding || holdCtx !== ctx) { m.stop().catch(() => {}); if (!holding) status('Hold the button down the whole time the bird sings, then let go.'); return; }
-    mic = m;
+  beginCapture(false);
+}
+function beginCapture(fresh) {
+  Mic.open(fresh).then(() => {
+    if (!holding) { Mic.finish(0); status('Hold the button down while the bird sings, then let go.'); return; }
+    Mic.start(); recording = true; holdT0 = performance.now();
+    $('specCap').textContent = 'Sound graph: bird calls show up as bright marks. Higher marks are higher pitch.';
+    clearInterval(holdTimer);
     holdTimer = setInterval(() => {
-      const t = m.seconds();
-      status(t < MIN_HOLD ? `Recording… ${t.toFixed(0)} s (keep holding, at least ${MIN_HOLD} s)` : `Recording… ${t.toFixed(0)} s. Let go when the bird stops.`);
+      const t = (performance.now() - holdT0) / 1000;
+      // No sound arriving: rebuild the microphone once, while the player keeps holding
+      if (t > 1.2 && Mic.stalled() && restarts < 2) { restarts++; recording = false; clearInterval(holdTimer); status('Restarting the microphone… keep holding'); Mic.close(); beginCapture(true); return; }
+      try { liveGraph(); } catch (e) { console.warn(e); }
+      status(t < MIN_HOLD ? 'Recording… keep holding' : `Recording… ${t.toFixed(0)} s. Let go when the bird stops.`);
       progress(Math.min(1, t / MAX_HOLD));
       if (t >= MAX_HOLD) pressEnd();
     }, 250);
-  }).catch(err => { holding = false; $('catch').classList.remove('rec'); micError(err); });
+  }).catch(err => { holding = false; recording = false; $('catch').classList.remove('rec'); micError(err); });
 }
 async function pressEnd() {
   if (!holding) return;
   holding = false;
   clearInterval(holdTimer); progress(null);
   $('catch').classList.remove('rec');
-  const m = mic; mic = null;
-  holdCtx.resume?.().catch(() => {});
-  if (!m) return;                 // the microphone had not started yet: openMic's callback tidies up
-  const held = m.seconds();
+  if (!recording) return;         // the microphone had not started yet: beginCapture tidies up
+  recording = false;
+  const held = (performance.now() - holdT0) / 1000;
   busy = true;
   try {
-    if (held < MIN_HOLD) { m.stop().catch(() => {}); showError(`That was ${held.toFixed(1)} s. Hold the button for at least ${MIN_HOLD} seconds while the bird sings.`); return; }
-    const rec = await m.stop();
-    showMark(rec);
-  } catch (err) { micError(err); }
+    if (held < MIN_HOLD) { await Mic.finish(0); showError(`That was too short. Hold the button while the bird sings, at least ${MIN_HOLD} seconds.`); return; }
+    status('Catching the last notes…');
+    const chunks = await Mic.finish(TAIL);
+    showMark(await chunksToRec(chunks, Mic.ctx.sampleRate));
+  } catch (err) { if (/silent|no sound/.test(err.message)) { Mic.close(); showError('The microphone dropped out on that one. It has been restarted: hold Catch again.'); } else micError(err); }
   finally { busy = false; }
 }
 function micError(err) {
@@ -778,26 +828,33 @@ async function process(rec, a = 0, b = rec.pcm.length) {
     id: now.toString(36) + Math.random().toString(36).slice(2, 7), t: now,
     sci: sp[0], name: sp[1], conf: +top.c.toFixed(3), geo: Number.isNaN(top.g) ? null : +top.g.toFixed(3),
     points, place: loc ? loc.name : null, lat: loc ? +loc.lat.toFixed(3) : null, lon: loc ? +loc.lon.toFixed(3) : null,
-    live: !!rec.live, hash: rec.hash, fp: fpToB64(fp)
+    live: !!rec.live, hash: rec.hash, fp: fpToB64(fp),
+    why, alts: birds.slice(1, 4).map(o => [L.species[o.i][1], +o.c.toFixed(2)]),
+    first: !catches.some(x => x.sci === sp[0])
   };
   catches.unshift(c);
   await save(c);
   render();
-  showCatch(c, why, birds.slice(1));
+  showCatch(c);
   status(readyText());
 }
 
 /* ---------- results ---------- */
-function showCatch(c, why, others) {
-  const r = $('result'); r.hidden = false; r.className = '';
-  r.innerHTML = birdBadge(c.name) + `<div>
-    <p class="pts">${c.points ? '+' + c.points + ' points' : 'No points this time'}</p>
+function showCatch(c) {
+  $('result').hidden = true;
+  const d = $('modal');
+  $('modalBody').innerHTML = birdBadge(c.name) + `
+    <p class="cong">${c.first ? 'Congratulations, a new species!' : 'Nice catch!'}</p>
     <h3>${esc(c.name)}</h3>
     <div class="sci">${esc(c.sci)} · ${Math.round(c.conf * 100)}% sure</div>
-    <p style="margin:8px 0 0">${esc(why)}</p>
-    ${others.length ? '<ul>' + others.map(o => `<li>Also possibly: ${esc(L.species[o.i][1])} (${Math.round(o.c * 100)}%)</li>`).join('') + '</ul>' : ''}
-  </div>`;
-  setTimeout(reveal, 50);
+    <p class="pts">${c.points ? '+' + c.points + ' points' : 'No points this time'}</p>
+    <p>${esc(c.why || '')}</p>`;
+  d.hidden = false;
+  $('modalOk').focus();
+}
+function closeModal() {
+  $('modal').hidden = true;
+  $('dex').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
 }
 function reveal() { $('result').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' }); }
 function showMiss(other) {
@@ -818,6 +875,77 @@ function showError(msg) {
 }
 
 /* ---------- rendering ---------- */
+const slug = sci => sci.toLowerCase().replace(/[^a-z]+/g, '-');
+// One page per bird, at #bird-<scientific name>, so the phone's back button returns to the birddex
+function showBirdPage() {
+  const m = /^#bird-([a-z-]+)$/.exec(location.hash), page = $('birdPage');
+  const list = m ? catches.filter(c => c.points >= 0 && slug(c.sci) === m[1]) : [];
+  if (!list.length) { if (!page.hidden) { page.hidden = true; if ($('mapPage').hidden) document.body.style.overflow = ''; } return; }
+  const c0 = list[0], pts = list.reduce((a, c) => a + c.points, 0), firstC = list[list.length - 1];
+  $('birdBody').innerHTML = `<div class="bhead">${birdBadge(c0.name)}<div><h2>${esc(c0.name)}</h2><p class="sci">${esc(c0.sci)}</p></div></div>
+    <div class="bstats"><div><b>${list.length}</b><span>${list.length === 1 ? 'catch' : 'catches'}</span></div><div><b>${pts}</b><span>points</span></div><div><b>${esc(fmtDate(firstC.t))}</b><span>first caught</span></div></div>
+    <h3>All catches</h3>
+    <ol class="clist">${list.map(c => `<li><div><b>${esc(fmtTime(c.t))}</b><span>${esc(c.place || 'Place unknown')}${c.lat != null ? ` · ${c.lat.toFixed(3)}, ${c.lon.toFixed(3)}` : ''}</span></div><div class="cr"><b>${c.points ? '+' + c.points : '0'}</b><span>${Math.round(c.conf * 100)}% sure</span></div></li>`).join('')}</ol>`;
+  page.hidden = false; document.body.style.overflow = 'hidden'; page.scrollTop = 0;
+  $('birdBack').focus();
+}
+// Your map: every catch with a position, on an OpenStreetMap map (Leaflet loads only when the map is opened)
+let leafletP = null, lmap = null, llayer = null;
+function loadLeaflet() {
+  if (window.leaflet) return Promise.resolve();
+  if (leafletP) return leafletP;
+  leafletP = new Promise((ok, bad) => {
+    const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(css);
+    const js = document.createElement('script'); js.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+    js.onload = () => { window.leaflet = window.L; ok(); }; js.onerror = () => { leafletP = null; bad(new Error('map')); }; document.head.appendChild(js);
+  });
+  return leafletP;
+}
+function mapPin(name, n) {
+  const h = hue(name);
+  return `<div class="pin" style="background:hsl(${h} 70% 82%)"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 40c5-14 17-21 31-19l9-7 2 8c4 3 5 8 4 13-2 10-14 16-28 14-7-1-13-4-18-9z" fill="hsl(${h} 55% 30%)"/><circle cx="44" cy="28" r="2.6" fill="#fff"/><path d="M54 26l8 2-8 4z" fill="hsl(${(h + 40) % 360} 80% 45%)"/></svg>${n > 1 ? `<i>${n}</i>` : ''}</div>`;
+}
+async function showMapPage() {
+  const page = $('mapPage');
+  if (location.hash !== '#map') { if (!page.hidden) { page.hidden = true; if ($('birdPage').hidden) document.body.style.overflow = ''; } return; }
+  page.hidden = false; document.body.style.overflow = 'hidden';
+  const pts = catches.filter(c => c.points >= 0 && c.lat != null && c.lon != null);
+  const sp = new Set(pts.map(c => c.sci)).size;
+  $('mapCount').textContent = pts.length ? `${sp} ${sp === 1 ? 'species' : 'species'} · ${pts.length} ${pts.length === 1 ? 'catch' : 'catches'}` : '';
+  const msg = $('mapMsg');
+  if (!pts.length) { msg.hidden = false; msg.textContent = 'No birds on the map yet. Catch one and it will appear here, at the spot where you caught it.'; $('map').hidden = true; $('mapBack').focus(); return; }
+  msg.hidden = true; $('map').hidden = false;
+  try { await loadLeaflet(); } catch { msg.hidden = false; msg.textContent = 'The map could not load. Check the internet connection and try again.'; $('map').hidden = true; return; }
+  if (location.hash !== '#map') return;
+  const Lf = window.leaflet;
+  if (!lmap) {
+    lmap = Lf.map('map', { zoomControl: true, attributionControl: true });
+    Lf.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(lmap);
+  }
+  if (llayer) llayer.remove();
+  llayer = Lf.layerGroup().addTo(lmap);
+  // One pin per spot (about 100 m), showing the latest bird; the pop-up lists every bird caught there
+  const spots = new Map();
+  for (const c of pts) {
+    const k = c.lat.toFixed(3) + ',' + c.lon.toFixed(3);
+    if (!spots.has(k)) spots.set(k, []);
+    spots.get(k).push(c);
+  }
+  const bounds = [];
+  for (const list of spots.values()) {
+    const c0 = list[0], ll = [c0.lat, c0.lon]; bounds.push(ll);
+    const birds = new Map();
+    for (const c of list) { const b = birds.get(c.sci) || { name: c.name, sci: c.sci, n: 0, t: c.t }; b.n++; birds.set(c.sci, b); }
+    const html = `<div class="mpop"><b>${esc(c0.place || 'Your catch')}</b><ul>${[...birds.values()].map(b => `<li><a href="#bird-${esc(slug(b.sci))}">${esc(b.name)}</a> · ${b.n}× · ${esc(fmtTime(b.t))}</li>`).join('')}</ul></div>`;
+    Lf.marker(ll, { icon: Lf.divIcon({ html: mapPin(c0.name, list.length), className: '', iconSize: [44, 44], iconAnchor: [22, 22], popupAnchor: [0, -20] }), title: c0.name, alt: c0.name })
+      .bindPopup(html).addTo(llayer);
+  }
+  setTimeout(() => {
+    lmap.invalidateSize();
+    if (bounds.length === 1) lmap.setView(bounds[0], 14); else lmap.fitBounds(bounds, { padding: [40, 40], maxZoom: 14 });
+  }, 30);
+  $('mapBack').focus();
+}
 function render() {
   const valid = catches.filter(c => c.points >= 0);
   const bySp = new Map();
@@ -828,8 +956,20 @@ function render() {
   $('sPts').textContent = valid.reduce((a, c) => a + c.points, 0);
   $('sSp').textContent = bySp.size;
   $('sCt').textContent = valid.length;
-  const list = [...bySp.values()].sort((a, b) => b.first - a.first);
-  $('dex').innerHTML = list.length ? list.map(s => `<div class="card">${birdBadge(s.name)}<b>${esc(s.name)}</b><small><i>${esc(s.sci)}</i></small><small>Caught ${s.n}× · first ${esc(fmtDate(s.first))}${s.place ? ' · ' + esc(s.place) : ''}</small></div>`).join('')
+  for (const c of valid) { const s = bySp.get(c.sci); if (!s.lastC) s.lastC = c; }
+  const list = [...bySp.values()].sort((a, b) => b.lastC.t - a.lastC.t);
+  const card = (s, i) => {
+    const c = s.lastC, isNew = i === 0 && c.first && Date.now() - c.t < 864e5;
+    const open = `role="button" tabindex="0" data-bird="${esc(slug(s.sci))}" aria-label="Open ${esc(s.name)}"`;
+    if (i === 0) return `<div class="card big" ${open}>${isNew ? '<span class="new">NEW</span>' : ''}${birdBadge(s.name)}<div>
+      <p class="pts">${c.points ? '+' + c.points + ' points' : 'No points this time'}</p><b>${esc(s.name)}</b>
+      <small><i>${esc(s.sci)}</i> · ${Math.round(c.conf * 100)}% sure</small>
+      <small>Caught ${s.n}× · latest ${esc(fmtTime(c.t))}${c.place ? ' · ' + esc(c.place) : ''}</small>
+      ${c.why ? `<small>${esc(c.why)}</small>` : ''}
+      ${c.alts?.length ? `<small>Also possibly: ${c.alts.map(a => esc(a[0]) + ' (' + Math.round(a[1] * 100) + '%)').join(', ')}</small>` : ''}</div></div>`;
+    return `<div class="card" ${open}>${birdBadge(s.name)}<b>${esc(s.name)}</b><small><i>${esc(s.sci)}</i></small><small>Caught ${s.n}× · first ${esc(fmtDate(s.first))}${s.place ? ' · ' + esc(s.place) : ''}</small></div>`;
+  };
+  $('dex').innerHTML = list.length ? list.map(card).join('')
     : '<div class="empty">Nothing yet. Your first bird goes here.</div>';
   $('recentWrap').innerHTML = valid.length ? `<table class="stack"><thead><tr><th>When</th><th>Bird</th><th>Where</th><th>Sure</th><th>Points</th></tr></thead><tbody>${
     valid.slice(0, 30).map(c => `<tr><td>${esc(fmtTime(c.t))}</td><td>${esc(c.name)}</td><td>${esc(c.place || '—')}</td><td class="n">${Math.round(c.conf * 100)}%</td><td class="n">${c.points}</td></tr>`).join('')}</tbody></table>`
@@ -889,16 +1029,30 @@ function setModeText() { if (!canMic) $('catchLabel').textContent = 'Catch'; if 
 setModeText();
 $('catch').addEventListener('click', startCatch);
 $('catch').addEventListener('pointerdown', pressStart);
+// Leaving the page (screen off, another app) turns the microphone off at once
+document.addEventListener('visibilitychange', () => { if (document.hidden && !holding) Mic.close(); });
 for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, () => pressEnd());
 $('catch').addEventListener('contextmenu', e => e.preventDefault());
 $('catch').addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat && canMic) { e.preventDefault(); pressStart(e); } });
 $('catch').addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') pressEnd(); });
 $('idBtn').addEventListener('click', identifyMarked);
+$('modalOk').addEventListener('click', closeModal);
+const openBird = e => { const el = e.target.closest('[data-bird]'); if (el) location.hash = 'bird-' + el.dataset.bird; };
+$('dex').addEventListener('click', openBird);
+$('dex').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openBird(e); } });
+$('birdBack').addEventListener('click', () => { if (history.length > 1 && /^#bird-/.test(location.hash)) history.back(); else location.hash = ''; setTimeout(showBirdPage, 50); });
+addEventListener('hashchange', () => { showMapPage(); showBirdPage(); });
+$('mapBack').addEventListener('click', () => { if (history.length > 1 && location.hash === '#map') history.back(); else location.hash = ''; setTimeout(showMapPage, 50); });
+addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('birdPage').hidden) $('birdBack').click(); else if (!$('mapPage').hidden) $('mapBack').click(); });
+$('modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('modal').hidden) closeModal(); });
 $('discard').addEventListener('click', () => { hideMark(); status(readyText()); });
 $('file').addEventListener('change', onFile);
 $('prep').addEventListener('click', () => loadModels());
 initLocation();
 render();
+showMapPage();
+showBirdPage();
 if (store.get('ready', false)) loadModels();
 else { $('prep').hidden = false; status('Tap Catch to start. The first time, Dorin downloads its bird brain (about 95 MB, best on Wi‑Fi).'); }
 connectDb();
